@@ -17,10 +17,13 @@ const Home = () => {
       try {
         setLoading(true);
         const { data } = await moviesAPI.getAll();
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected API response. Please verify REACT_APP_API_URL points to the backend server.');
+        }
         setAllMovies(data);
         setMovies(data);
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to load movies. Please check if the server is running.');
+        setError(err.response?.data?.message || err.message || 'Failed to load movies. Please check if the server is running.');
       } finally {
         setLoading(false);
       }
@@ -37,7 +40,9 @@ const Home = () => {
         if (selectedLanguage !== 'All') params.language = selectedLanguage;
 
         const { data } = await moviesAPI.getAll(params);
-        setMovies(data);
+        if (Array.isArray(data)) {
+          setMovies(data);
+        }
       } catch (err) {
         setError(err.response?.data?.message || 'Error filtering movies');
       }

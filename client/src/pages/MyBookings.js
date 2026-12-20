@@ -22,7 +22,7 @@ const MyBookings = () => {
     try {
       setLoading(true);
       const { data } = await bookingsAPI.getMyBookings();
-      setBookings(data);
+      setBookings(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load bookings');
     } finally {
